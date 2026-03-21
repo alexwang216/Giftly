@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "../db/db";
@@ -30,6 +30,38 @@ export default function CardDetailPage() {
 
   const [confirmDelete, setConfirmDelete] = useState(false);
 
+  const [pullProgress, setPullProgress] = useState(0);
+  const touchStartY = useRef<number | null>(null);
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    if (window.scrollY <= 0 && e.touches.length > 0) {
+      touchStartY.current = e.touches[0]!.clientY;
+    } else {
+      touchStartY.current = null;
+    }
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (touchStartY.current === null || e.touches.length === 0) return;
+    const currentY = e.touches[0]!.clientY;
+    const diff = currentY - touchStartY.current;
+    
+    if (diff > 0) {
+      setPullProgress(diff);
+    } else {
+      setPullProgress(0);
+    }
+  };
+
+  const handleTouchEnd = () => {
+    if (pullProgress > 150) {
+      navigate("/");
+    } else {
+      setPullProgress(0);
+    }
+    touchStartY.current = null;
+  };
+
   if (!card) {
     return (
       <div className="p-4 text-text-muted">
@@ -52,7 +84,18 @@ export default function CardDetailPage() {
   }
 
   return (
-    <div className="flex flex-col gap-6 p-4">
+    <div
+      className={`min-h-[100dvh] flex flex-col gap-6 p-4 ${pullProgress === 0 ? "transition-all duration-300 ease-out" : ""
+        }`}
+      style={{
+        transform: `translateY(${pullProgress * 0.4}px)`,
+        opacity: Math.max(0, 1 - pullProgress / 300),
+        touchAction: pullProgress > 0 ? "none" : "auto",
+      }}
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
+    >
       <div className="flex items-center justify-between">
         <button
           onClick={() => navigate("/")}
