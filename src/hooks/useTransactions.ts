@@ -36,9 +36,14 @@ export function useTransactions(cardId: number) {
 
   function computeBalance(initialAmount: number): number {
     return transactions.reduce((balance, tx) => {
-      if (tx.type === "reload") return balance + tx.amount;
-      if (tx.type === "use") return balance - tx.amount;
-      return balance;
+      switch (tx.type) {
+        case "reload":
+          return balance + tx.amount;
+        case "use":
+          return balance - tx.amount;
+        default:
+          return balance;
+      }
     }, initialAmount);
   }
 

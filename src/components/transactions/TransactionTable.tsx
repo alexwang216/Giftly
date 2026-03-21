@@ -46,21 +46,19 @@ export default function TransactionTable({
               </td>
               <td className="px-4 py-3">
                 <span
-                  className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${
-                    tx.type === "reload"
-                      ? "bg-success/20 text-success-hover"
-                      : "bg-danger/20 text-danger-hover"
-                  }`}
+                  className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${tx.type === "reload"
+                    ? "bg-success/20 text-success-hover"
+                    : "bg-danger/20 text-danger-hover"
+                    }`}
                 >
                   {tx.type === "reload" ? "Reload" : "Use"}
                 </span>
               </td>
               <td
-                className={`px-4 py-3 text-right text-sm font-medium ${
-                  tx.type === "reload" ? "text-success-hover" : "text-danger-hover"
-                }`}
+                className={`px-4 py-3 text-right text-sm font-medium ${tx.type === "reload" ? "text-success-hover" : "text-danger-hover"
+                  }`}
               >
-                {tx.type === "reload" ? "+" : "-"}${tx.amount.toFixed(2)}
+                {tx.type === "reload" ? "+" : "-"}£{tx.amount.toFixed(2)}
               </td>
             </tr>
           ))}

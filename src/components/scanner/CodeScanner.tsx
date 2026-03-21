@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { scanImageData, ZBarSymbolType } from "@undecaf/zbar-wasm";
+import { CodeType } from "../../types";
 
 interface CodeScannerProps {
-  onScan: (value: string, codeType: "qr" | "barcode") => void;
+  onScan: (value: string, codeType: CodeType) => void;
   onClose: () => void;
 }
 

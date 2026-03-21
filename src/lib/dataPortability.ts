@@ -1,6 +1,7 @@
 import { db } from "../db/db";
 import { decryptCode, encryptCode } from "./crypto";
 import type { GiftlyExportFile } from "../types";
+import { BlobWriter, ZipWriter, TextReader } from "@zip.js/zip.js";
 
 export async function exportData(): Promise<GiftlyExportFile> {
   const groups = await db.groups.toArray();
@@ -40,13 +41,21 @@ export async function exportData(): Promise<GiftlyExportFile> {
   };
 }
 
-export function downloadJson(data: GiftlyExportFile): void {
+export async function downloadJson(data: GiftlyExportFile, password: string): Promise<void> {
   const json = JSON.stringify(data, null, 2);
-  const blob = new Blob([json], { type: "application/json" });
+
+  const zipWriter = new ZipWriter(
+    new BlobWriter("application/zip"),
+    {
+      password: password,
+    }
+  );
+  await zipWriter.add("data.json", new TextReader(json));
+  const blob = await zipWriter.close();
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `giftly-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = `giftly-backup-${new Date().toISOString().slice(0, 10)}.zip`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);

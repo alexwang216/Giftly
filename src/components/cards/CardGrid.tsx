@@ -5,13 +5,16 @@ import CardItem from "./CardItem";
 
 interface CardGridProps {
   cards: Card[];
+  selectedGroupId?: number | null;
 }
 
-export default function CardGrid({ cards }: CardGridProps) {
+export default function CardGrid({ cards, selectedGroupId }: CardGridProps) {
   const balanceMap = useCardBalances(cards);
   const setCardModalOpen = useAppStore((s) => s.setCardModalOpen);
 
-  const sortedCards = [...cards].sort((a, b) => {
+  const filteredCards = selectedGroupId === null ? cards.filter(c => c.type !== "membership") : cards;
+
+  const sortedCards = [...filteredCards].sort((a, b) => {
     if (a.type === "membership" && b.type !== "membership") return -1;
     if (b.type === "membership" && a.type !== "membership") return 1;
     return 0;

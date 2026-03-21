@@ -6,11 +6,19 @@ import { VitePWA } from "vite-plugin-pwa";
 export default defineConfig({
   base: "/Giftly/",
   build: {
+    chunkSizeWarningLimit: 600,
     rollupOptions: {
       output: {
+        entryFileNames: "assets/[name]-[hash].js",
+        chunkFileNames: "assets/[name]-[hash].js",
+        assetFileNames: "assets/[name]-[hash].[ext]",
         manualChunks(id) {
-          if (id.includes("html5-qrcode")) {
-            return "scanner";
+          if (id.includes("node_modules")) {
+            if (id.includes("react") || id.includes("react-router-dom") || id.includes("zustand")) return "vendor-react";
+            if (id.includes("@zip.js")) return "vendor-zip";
+            if (id.includes("@undecaf") || id.includes("qrcode.react") || id.includes("react-barcode")) return "vendor-scanner";
+            if (id.includes("dexie")) return "vendor-db";
+            return "vendor";
           }
         },
       },
