@@ -135,7 +135,7 @@ export default function SettingsPage() {
         <input
           ref={fileInputRef}
           type="file"
-          accept=".json,application/json"
+          accept=".json,application/json,.zip,application/zip"
           onChange={handleImportFile}
           className="hidden"
         />
