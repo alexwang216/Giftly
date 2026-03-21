@@ -7,9 +7,11 @@ import {
   importData,
 } from "../lib/dataPortability";
 import * as fileUtil from "../utils/fileUtil";
+import { useAppLock } from "../hooks/useAppLock";
 
 export default function SettingsPage() {
   const navigate = useNavigate();
+  const { isAppLockEnabled, setupAppLock, removeAppLock } = useAppLock();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [status, setStatus] = useState<{
     type: "success" | "error";
@@ -75,6 +77,35 @@ export default function SettingsPage() {
       </div>
 
       <h1 className="text-2xl font-bold">Settings</h1>
+
+      <section className="rounded-xl bg-surface p-4 shadow-sm">
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="mb-1 text-lg font-semibold">Security</h2>
+            <p className="text-sm text-text-muted">
+              Require Face ID / Passcode to open the app.
+            </p>
+          </div>
+          <button
+            onClick={async () => {
+              if (isAppLockEnabled) {
+                removeAppLock();
+              } else {
+                await setupAppLock();
+              }
+            }}
+            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
+              isAppLockEnabled ? "bg-primary" : "bg-border-base"
+            }`}
+          >
+            <span
+              className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                isAppLockEnabled ? "translate-x-6" : "translate-x-1"
+              }`}
+            />
+          </button>
+        </div>
+      </section>
 
       <section className="rounded-xl bg-surface p-4 shadow-sm">
         <h2 className="mb-3 text-lg font-semibold">Data Management</h2>

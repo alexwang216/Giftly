@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useThemeStore } from "../../store/useThemeStore";
+import AppLockOverlay from "./AppLockOverlay";
 
 export default function AppShell({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
@@ -55,6 +56,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
         </button>
         </div>
       </header>
+      <AppLockOverlay />
       <main className="flex-1">{children}</main>
     </div>
   );
