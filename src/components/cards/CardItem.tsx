@@ -22,11 +22,10 @@ export default function CardItem({ card, balance }: CardItemProps) {
         </span>
       ) : (
         <span
-          className={`mt-1 text-xl font-bold ${
-            balance > 0 ? "text-success" : "text-danger"
-          }`}
+          className={`mt-1 text-xl font-bold ${balance > 0 ? "text-success" : "text-danger"
+            }`}
         >
-          ${balance.toFixed(2)}
+          £{balance.toFixed(2)}
         </span>
       )}
       <span className="mt-2 text-xs text-text-muted">

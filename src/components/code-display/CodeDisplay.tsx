@@ -1,9 +1,10 @@
 import { QRCodeSVG } from "qrcode.react";
 import Barcode from "react-barcode";
+import { CodeType } from "../../types";
 
 interface CodeDisplayProps {
   value: string;
-  type: "qr" | "barcode";
+  type: CodeType;
 }
 
 export default function CodeDisplay({ value, type }: CodeDisplayProps) {

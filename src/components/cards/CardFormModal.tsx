@@ -4,7 +4,7 @@ import { useAppStore } from "../../store/useAppStore";
 import { useCards } from "../../hooks/useCards";
 import { db } from "../../db/db";
 import { decryptCode } from "../../lib/crypto";
-import type { Group } from "../../types";
+import { CardType, CodeType, Group } from "../../types";
 
 const CodeScanner = lazy(() => import("../scanner/CodeScanner"));
 
@@ -24,8 +24,8 @@ export default function CardFormModal({ groups }: CardFormModalProps) {
   const [groupId, setGroupId] = useState<number | "">(selectedGroupId ?? "");
   const [initialAmount, setInitialAmount] = useState("");
   const [code, setCode] = useState("");
-  const [codeType, setCodeType] = useState<"qr" | "barcode">("qr");
-  const [type, setType] = useState<"gift" | "membership">("gift");
+  const [codeType, setCodeType] = useState<CodeType>("qr");
+  const [type, setType] = useState<CardType>("gift");
   const [scanning, setScanning] = useState(false);
   const [imageError, setImageError] = useState("");
   const [submitError, setSubmitError] = useState("");
@@ -59,7 +59,7 @@ export default function CardFormModal({ groups }: CardFormModalProps) {
   }, [editingId]);
 
   const handleScan = useCallback(
-    (value: string, codeType: "qr" | "barcode") => {
+    (value: string, codeType: CodeType) => {
       setCode(value);
       setCodeType(codeType);
       setScanning(false);

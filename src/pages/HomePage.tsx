@@ -14,7 +14,7 @@ export default function HomePage() {
   return (
     <div className="flex flex-col gap-4 p-4">
       <GroupList groups={groups} />
-      <CardGrid cards={cards} />
+      <CardGrid cards={cards} selectedGroupId={selectedGroupId} />
       <GroupFormModal />
       <CardFormModal groups={groups} />
     </div>

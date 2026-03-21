@@ -6,6 +6,7 @@ import {
   validateImportFile,
   importData,
 } from "../lib/dataPortability";
+import * as fileUtil from "../utils/fileUtil";
 
 export default function SettingsPage() {
   const navigate = useNavigate();
@@ -16,13 +17,14 @@ export default function SettingsPage() {
   } | null>(null);
   const [exporting, setExporting] = useState(false);
   const [importing, setImporting] = useState(false);
+  const [password, setPassword] = useState("");
 
   async function handleExport() {
     setStatus(null);
     setExporting(true);
     try {
       const data = await exportData();
-      downloadJson(data);
+      await downloadJson(data, password);
       setStatus({ type: "success", message: "Data exported successfully." });
     } catch {
       setStatus({ type: "error", message: "Failed to export data." });
@@ -37,8 +39,7 @@ export default function SettingsPage() {
     setStatus(null);
     setImporting(true);
     try {
-      const text = await file.text();
-      const parsed = JSON.parse(text);
+      const parsed = await fileUtil.readBackupFile(file, password);
       if (!validateImportFile(parsed)) {
         setStatus({ type: "error", message: "Invalid backup file format." });
         setImporting(false);
@@ -83,6 +84,8 @@ export default function SettingsPage() {
           Importing will add data alongside your existing cards.
         </p>
         <div className="flex flex-col gap-3">
+          <label>File password</label>
+          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
           <button
             onClick={handleExport}
             disabled={exporting}
@@ -109,11 +112,10 @@ export default function SettingsPage() {
 
       {status && (
         <div
-          className={`rounded-xl p-4 text-sm ${
-            status.type === "success"
-              ? "bg-success/10 text-success"
-              : "bg-danger/10 text-danger"
-          }`}
+          className={`rounded-xl p-4 text-sm ${status.type === "success"
+            ? "bg-success/10 text-success"
+            : "bg-danger/10 text-danger"
+            }`}
         >
           {status.message}
         </div>

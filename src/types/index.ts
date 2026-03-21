@@ -4,14 +4,18 @@ export interface Group {
   icon: string;
 }
 
+export type CodeType = "qr" | "barcode";
+
+export type CardType = "gift" | "membership";
+
 export interface Card {
   id?: number;
   groupId: number;
   name: string;
   initialAmount: number;
   code: string;
-  codeType: "qr" | "barcode";
-  type: "gift" | "membership";
+  codeType: CodeType;
+  type: CardType;
 }
 
 export type TransactionType = "use" | "reload";
@@ -29,7 +33,9 @@ export interface GiftlyExportFile {
   exportedAt: string;
   data: {
     groups: Omit<Group, "id">[];
-    cards: (Omit<Card, "id" | "groupId"> & { groupIndex: number })[];
+    cards: (Omit<Card, "id" | "groupId"> & {
+      groupIndex: number;
+    })[];
     transactions: (Omit<Transaction, "id" | "cardId"> & {
       cardIndex: number;
     })[];

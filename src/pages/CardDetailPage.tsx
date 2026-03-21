@@ -101,11 +101,10 @@ export default function CardDetailPage() {
           <div className="text-center">
             <p className="text-sm text-text-muted">Remaining Balance</p>
             <p
-              className={`text-3xl font-bold ${
-                balance > 0 ? "text-success" : "text-danger"
-              }`}
+              className={`text-3xl font-bold ${balance > 0 ? "text-success" : "text-danger"
+                }`}
             >
-              ${balance.toFixed(2)}
+              £{balance.toFixed(2)}
             </p>
           </div>
 
