@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { useAppLock } from "../../hooks/useAppLock";
 
 export default function AppLockOverlay() {
@@ -6,25 +6,29 @@ export default function AppLockOverlay() {
   const [isUnlocked, setIsUnlocked] = useState(!isAppLockEnabled);
   const [isVerifying, setIsVerifying] = useState(false);
   const [error, setError] = useState("");
+  const verificationInProgress = useRef(false);
 
   const handleVerify = useCallback(async () => {
-    if (!isAppLockEnabled) return;
+    if (!isAppLockEnabled || verificationInProgress.current) return;
     
+    verificationInProgress.current = true;
     setIsVerifying(true);
     setError("");
+    
     const success = await verifyAppLock();
     if (success) {
       setIsUnlocked(true);
     } else {
       setError("Authentication failed or was canceled.");
     }
+    
     setIsVerifying(false);
+    verificationInProgress.current = false;
   }, [verifyAppLock, isAppLockEnabled]);
 
-  // Try to verify immediately on mount if locked
+  // Try to verify immediately on mount or lock
   useEffect(() => {
     if (isAppLockEnabled && !isUnlocked) {
-      // Small timeout to allow render before native prompt blocks thread
       const timer = setTimeout(() => {
         handleVerify();
       }, 300);
