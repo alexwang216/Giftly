@@ -1,12 +1,15 @@
 import { useEffect, useState, useCallback, useRef } from "react";
 import { useAppLock } from "../../hooks/useAppLock";
 
+const LOCK_GRACE_MS = 60_000; // re-lock after 1 minute of inactivity
+
 export default function AppLockOverlay() {
   const { isAppLockEnabled, verifyAppLock } = useAppLock();
   const [isUnlocked, setIsUnlocked] = useState(!isAppLockEnabled);
   const [isVerifying, setIsVerifying] = useState(false);
   const [error, setError] = useState("");
   const verificationInProgress = useRef(false);
+  const hiddenAt = useRef<number | null>(null);
 
   const handleVerify = useCallback(async () => {
     if (!isAppLockEnabled || verificationInProgress.current) return;
@@ -39,8 +42,16 @@ export default function AppLockOverlay() {
   // Effect to lock app when it comes back from background (Stage 4 prep)
   useEffect(() => {
     const handleVisibilityChange = () => {
-      if (document.visibilityState === "hidden" && isAppLockEnabled) {
-        setIsUnlocked(false);
+      if (!isAppLockEnabled) return;
+
+      if (document.visibilityState === "hidden") {
+        hiddenAt.current = Date.now();  // Record the time when the app went to background
+      } else if (document.visibilityState === "visible") {
+        if (hiddenAt.current !== null &&
+            Date.now() - hiddenAt.current > LOCK_GRACE_MS) {
+          setIsUnlocked(false);  // Lock the app if it was in background for too long
+        }
+        hiddenAt.current = null;  // Reset the hidden time
       }
     };
 
